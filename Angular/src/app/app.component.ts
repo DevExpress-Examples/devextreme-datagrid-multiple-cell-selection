@@ -1,4 +1,6 @@
-import { AfterViewInit, Component, ViewChild } from '@angular/core';
+import {
+  AfterViewInit, Component, signal, ViewChild,
+} from '@angular/core';
 import { DxDataGridComponent, type DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import {
   type Customer, type CellInfo, type CellData, type SelectedRange, Service,
@@ -18,7 +20,7 @@ export class AppComponent implements AfterViewInit {
 
   customers: Customer[];
 
-  data: CellData[] = [];
+  readonly data = signal<CellData[]>([]);
 
   selectedRange: SelectedRange = {};
 
@@ -36,7 +38,7 @@ export class AppComponent implements AfterViewInit {
     selectedRange: SelectedRange,
     func: (rowIndex: number, columnIndex: number) => void,
   ): void {
-    this.data = [];
+    const cells: CellData[] = [];
     if (
       selectedRange.startRowIndex !== undefined
       && selectedRange.startRowIndex >= 0
@@ -65,10 +67,11 @@ export class AppComponent implements AfterViewInit {
           columnIndex += 1
         ) {
           func(rowIndex, columnIndex);
-          this.data.push({ rowIndex, columnIndex });
+          cells.push({ rowIndex, columnIndex });
         }
       }
     }
+    this.data.set(cells);
   }
 
   getCellValue(info: CellData): string | number | boolean | null | undefined {
@@ -99,7 +102,7 @@ export class AppComponent implements AfterViewInit {
   }
 
   onContentReady(): void {
-    this.data = [];
+    this.data.set([]);
   }
 
   onCellPrepared(e: DxDataGridTypes.CellPreparedEvent<Customer, number>): void {
@@ -174,12 +177,12 @@ export class AppComponent implements AfterViewInit {
     if (e.event?.ctrlKey && !e.event.shiftKey) {
       // Selects or deselects a single cell when Ctrl + Left Click
       if (e.cellElement.classList.contains('cell-selected')) {
-        this.data = this.data.filter(
+        this.data.update((cells) => cells.filter(
           (item) => !(item.rowIndex === e.rowIndex && item.columnIndex === e.columnIndex),
-        );
+        ));
         e.cellElement.classList.remove('cell-selected');
       } else {
-        this.data.push({ rowIndex: e.rowIndex, columnIndex: e.columnIndex });
+        this.data.update((cells) => [...cells, { rowIndex: e.rowIndex, columnIndex: e.columnIndex }]);
         e.cellElement.classList.add('cell-selected');
       }
     } else if (e.event && !e.event.ctrlKey && e.event?.shiftKey) {
