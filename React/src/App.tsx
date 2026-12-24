@@ -2,7 +2,7 @@ import React, {
   memo, useCallback, useEffect, useRef, useState,
 } from 'react';
 import './App.css';
-import 'devextreme/dist/css/dx.material.blue.light.compact.css';
+import 'devextreme/dist/css/dx.fluent-next.blue.light.compact.css';
 import DataGrid, { type DataGridTypes, type DataGridRef } from 'devextreme-react/data-grid';
 import type dxDataGrid from 'devextreme/ui/data_grid';
 import { customers } from './data';
