@@ -1,7 +1,7 @@
 import {
-  AfterViewInit, Component, signal, ViewChild,
+  AfterViewInit, Component, inject, signal, viewChild,
 } from '@angular/core';
-import { DxDataGridComponent, type DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { DxDataGridComponent, DxDataGridModule, type DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import {
   type Customer, type CellInfo, type CellData, type SelectedRange, Service,
 } from './app.service';
@@ -11,10 +11,10 @@ import {
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
   providers: [Service],
-  standalone: false,
+  imports: [DxDataGridModule],
 })
 export class AppComponent implements AfterViewInit {
-  @ViewChild(DxDataGridComponent) dataGrid!: DxDataGridComponent<Customer, number>;
+  readonly dataGrid = viewChild.required<DxDataGridComponent<Customer, number>>(DxDataGridComponent);
 
   title = 'MultipleSelection';
 
@@ -30,7 +30,9 @@ export class AppComponent implements AfterViewInit {
 
   cellInfos: CellInfo[] = [];
 
-  constructor(service: Service) {
+  constructor() {
+    const service = inject(Service);
+
     this.customers = service.getCustomers();
   }
 
@@ -75,14 +77,14 @@ export class AppComponent implements AfterViewInit {
   }
 
   getCellValue(info: CellData): string | number | boolean | null | undefined {
-    const gridInstance = this.dataGrid.instance;
+    const gridInstance = this.dataGrid().instance;
     if (!gridInstance) return '';
 
     return gridInstance.cellValue(info.rowIndex, info.columnIndex);
   }
 
   showSelection(): void {
-    const gridInstance = this.dataGrid.instance;
+    const gridInstance = this.dataGrid().instance;
     if (!gridInstance) return;
 
     const selectedCells = gridInstance.element().querySelectorAll('.cell-selected');
@@ -152,7 +154,7 @@ export class AppComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    const gridInstance = this.dataGrid.instance;
+    const gridInstance = this.dataGrid().instance;
     if (!gridInstance) return;
 
     const dataGridElement = gridInstance.element();
